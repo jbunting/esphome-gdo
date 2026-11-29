@@ -1,10 +1,11 @@
 name: Release
 
 # Auto-releases after CI succeeds on main, plus a manual trigger. Automatic
-# releases are always marked pre-release, so github-releases consumers (e.g.
-# Renovate, which skips pre-releases by default) don't pick them up until
-# promoted: edit the release on GitHub and untick "Set as a pre-release", or cut
-# a full release with a manual dispatch. There is no
+# releases are always release candidates: tagged YYYY.M.P-rcN and marked
+# pre-release, so github-releases consumers (e.g. Renovate, which skips
+# pre-releases by default) don't pick them up. N counts up for each candidate
+# of the same YYYY.M.P. To ship, run the workflow manually with a blank version:
+# that cuts the full YYYY.M.P release. There is no
 # binary to publish — this is a source-consumed ESPHome external component — so a
 # "release" is a git tag plus a GitHub Release (GitHub attaches the source
 # archive). Consumers pin a version:  github://jbunting/esphome-gdo@2026.7.0
@@ -76,16 +77,23 @@ jobs:
         run: |
           set -euo pipefail
           version="${{ inputs.version }}"
+          prerelease="${{ (github.event_name == 'workflow_run' || inputs.prerelease) && 'true' || 'false' }}"
           if [ -z "$version" ]; then
             # CalVer: YYYY.M (no leading zero on month), patch auto-increments
-            # within the month.
+            # within the month. Only full releases count; -rcN tags don't.
             ym="$(date +%Y.%-m)"
             last="$(git tag -l "${ym}.*" | sed "s/^${ym}\.//" | grep -E '^[0-9]+$' | sort -n | tail -1 || true)"
             if [ -z "$last" ]; then patch=0; else patch=$((last + 1)); fi
             version="${ym}.${patch}"
+            if [ "$prerelease" = true ]; then
+              # Release candidate for the next full release: YYYY.M.P-rcN.
+              last_rc="$(git tag -l "${version}-rc*" | sed "s/^${version}-rc//" | grep -E '^[0-9]+$' | sort -n | tail -1 || true)"
+              version="${version}-rc$(( ${last_rc:-0} + 1 ))"
+            fi
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Releasing $version"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version (prerelease: $prerelease)"
 
       - name: Verify tag does not exist
         if: steps.gate.outputs.release != 'false'
@@ -104,4 +112,4 @@ jobs:
             --title "${{ steps.ver.outputs.version }}" \
             --target "${{ github.event.workflow_run.head_sha || github.sha }}" \
             --generate-notes \
-            ${{ (github.event_name == 'workflow_run' || inputs.prerelease) && '--prerelease' || '' }}
+            ${{ steps.ver.outputs.prerelease == 'true' && '--prerelease' || '' }}
