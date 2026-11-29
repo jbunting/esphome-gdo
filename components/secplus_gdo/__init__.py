@@ -15,7 +15,7 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 import esphome.final_validate as fv
 from esphome import pins
-from esphome.components.esp32 import get_esp32_variant
+from esphome.components.esp32 import add_idf_component, get_esp32_variant
 from esphome.components.esp32.const import (
     VARIANT_ESP32,
     VARIANT_ESP32C2,
@@ -171,11 +171,12 @@ async def to_code(config):
     cg.add(var.set_invert_uart(config[CONF_INVERT_UART]))
 
     # The component declares its own native dependency, so consumers don't have
-    # to add gdolib to lib_deps themselves. Pin a FULL commit SHA: ESPHome
-    # (2026.9+) prefetches git libraries with `git fetch --depth=1 origin <ref>`,
-    # and GitHub serves only full SHAs that way, so a short SHA fails to fetch.
-    cg.add_library(
-        "gdolib",
-        None,
-        "https://github.com/jbunting/gdolib#840f6343e92fdd8aeb8cc5773a61d129358bca8c",
+    # to add gdolib themselves. gdolib is an ESP-IDF component (CMakeLists.txt,
+    # no library.json), so it is added as one; newer ESPHome rejects it as a PIO
+    # library. Pin a FULL commit SHA: ESPHome fetches with
+    # `git fetch --depth=1 origin <ref>`, and GitHub serves only full SHAs that way.
+    add_idf_component(
+        name="gdolib",
+        repo="https://github.com/jbunting/gdolib",
+        ref="840f6343e92fdd8aeb8cc5773a61d129358bca8c",
     )
