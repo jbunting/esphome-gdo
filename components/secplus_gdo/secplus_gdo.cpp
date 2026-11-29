@@ -28,10 +28,12 @@ void GDOHub::setup() {
   gdo_config_t conf = {
       .uart_num = static_cast<uart_port_t>(this->uart_num_),
       .obst_from_status = this->obst_from_status_,
-      .invert_uart = this->invert_uart_,
+      .invert_uart = false,  // per-line flags below are already resolved
       .uart_tx_pin = static_cast<gpio_num_t>(this->tx_pin_),
       .uart_rx_pin = static_cast<gpio_num_t>(this->rx_pin_),
       .obst_in_pin = static_cast<gpio_num_t>(this->obst_pin_),
+      .invert_tx = this->invert_tx_,
+      .invert_rx = this->invert_rx_,
   };
 
   esp_err_t err = gdo_init(&conf, &this->gdo_);
@@ -141,7 +143,8 @@ void GDOHub::dump_config() {
     ESP_LOGCONFIG(TAG, "  Obstruction pin: GPIO%d", this->obst_pin_);
   }
   ESP_LOGCONFIG(TAG, "  Obstruction from status: %s", YESNO(this->obst_from_status_));
-  ESP_LOGCONFIG(TAG, "  Invert UART: %s", YESNO(this->invert_uart_));
+  ESP_LOGCONFIG(TAG, "  Invert TX: %s", YESNO(this->invert_tx_));
+  ESP_LOGCONFIG(TAG, "  Invert RX: %s", YESNO(this->invert_rx_));
 }
 
 }  // namespace secplus_gdo

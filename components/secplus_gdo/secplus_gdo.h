@@ -47,7 +47,8 @@ class GDOHub : public Component {
   void set_rx_pin(uint8_t pin) { this->rx_pin_ = pin; }
   void set_obstruction_pin(uint8_t pin) { this->obst_pin_ = pin; }
   void set_obstruction_from_status(bool value) { this->obst_from_status_ = value; }
-  void set_invert_uart(bool value) { this->invert_uart_ = value; }
+  void set_invert_tx(bool value) { this->invert_tx_ = value; }
+  void set_invert_rx(bool value) { this->invert_rx_ = value; }
 
   gdo_handle_t handle() const { return this->gdo_; }
 
@@ -71,7 +72,8 @@ class GDOHub : public Component {
   int8_t rx_pin_{-1};
   int8_t obst_pin_{-1};
   bool obst_from_status_{true};
-  bool invert_uart_{false};
+  bool invert_tx_{false};
+  bool invert_rx_{false};
   bool started_{false};
 
   std::vector<std::function<void(gdo_handle_t)>> handle_listeners_;

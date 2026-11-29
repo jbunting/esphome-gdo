@@ -23,6 +23,7 @@ jobs:
           - tests/test-minimal.yaml
           - tests/test-all-entities.yaml
           - tests/test-obstruction-pin.yaml
+          - tests/test-split-invert.yaml
     steps:
       - name: Checkout
         uses: actions/checkout@v4

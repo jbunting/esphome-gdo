@@ -1,0 +1,41 @@
+# Per-line UART inversion: invert_tx / invert_rx, alone and overriding
+# invert_uart. Hub 1 is an opto-isolated interface (TX not inverted, RX
+# inverted); hub 2 sets invert_uart and overrides TX back to normal, which
+# must resolve to the same polarity. No wifi/api, so no secrets are needed.
+esphome:
+  name: gdo-test-split-invert
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [secplus_gdo]
+
+secplus_gdo:
+  - id: gdo_opto
+    tx_pin: 17
+    rx_pin: 16
+    invert_tx: false
+    invert_rx: true
+  - id: gdo_override
+    tx_pin: 33
+    rx_pin: 35
+    invert_uart: true
+    invert_tx: false
+
+cover:
+  - platform: secplus_gdo
+    secplus_gdo_id: gdo_opto
+    name: Opto Door
+    device_class: garage
+  - platform: secplus_gdo
+    secplus_gdo_id: gdo_override
+    name: Override Door
+    device_class: garage
