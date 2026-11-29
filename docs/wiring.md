@@ -131,7 +131,8 @@ secplus_gdo:
 - `tx_pin` / `rx_pin` — the two ESP32 GPIOs at the interface; both ultimately
   reach the single DATA line.
 - `invert_uart: true` — matches the inverting MOSFET front end. Leave it off
-  only if your interface does **not** invert.
+  only if your interface does **not** invert. If only one direction inverts,
+  use `invert_tx` / `invert_rx` (each overrides `invert_uart` for its line).
 - `obstruction_from_status: true` (default) — use the opener's status frames for
   obstruction (no BLACK wire needed on Sec+ 2.0).
 - `obstruction_pin` — set only if you wire the discrete obstruction input

@@ -44,6 +44,8 @@ CONF_RX_PIN = "rx_pin"
 CONF_OBSTRUCTION_PIN = "obstruction_pin"
 CONF_OBSTRUCTION_FROM_STATUS = "obstruction_from_status"
 CONF_INVERT_UART = "invert_uart"
+CONF_INVERT_TX = "invert_tx"
+CONF_INVERT_RX = "invert_rx"
 CONF_UART_NUM = "uart_num"
 
 # Number of hardware (HP) UART controllers per ESP32 variant. UART0 is normally
@@ -135,7 +137,11 @@ CONFIG_SCHEMA = cv.All(
             cv.Required(CONF_RX_PIN): pins.internal_gpio_input_pin_number,
             cv.Optional(CONF_OBSTRUCTION_PIN): pins.internal_gpio_input_pin_number,
             cv.Optional(CONF_OBSTRUCTION_FROM_STATUS, default=True): cv.boolean,
+            # invert_uart sets both lines; invert_tx / invert_rx override it
+            # per line, for interfaces whose TX and RX front ends differ.
             cv.Optional(CONF_INVERT_UART, default=False): cv.boolean,
+            cv.Optional(CONF_INVERT_TX): cv.boolean,
+            cv.Optional(CONF_INVERT_RX): cv.boolean,
             # Optional. Omit to auto-assign from UART1 up (UART0 = console). The
             # valid range is checked per-ESP32-variant in FINAL_VALIDATE_SCHEMA.
             cv.Optional(CONF_UART_NUM): cv.int_range(min=0),
@@ -168,7 +174,9 @@ async def to_code(config):
     if CONF_OBSTRUCTION_PIN in config:
         cg.add(var.set_obstruction_pin(config[CONF_OBSTRUCTION_PIN]))
     cg.add(var.set_obstruction_from_status(config[CONF_OBSTRUCTION_FROM_STATUS]))
-    cg.add(var.set_invert_uart(config[CONF_INVERT_UART]))
+    invert_uart = config[CONF_INVERT_UART]
+    cg.add(var.set_invert_tx(config.get(CONF_INVERT_TX, invert_uart)))
+    cg.add(var.set_invert_rx(config.get(CONF_INVERT_RX, invert_uart)))
 
     # The component declares its own native dependency, so consumers don't have
     # to add gdolib themselves. gdolib is an ESP-IDF component (CMakeLists.txt,
@@ -178,5 +186,5 @@ async def to_code(config):
     add_idf_component(
         name="gdolib",
         repo="https://github.com/jbunting/gdolib",
-        ref="840f6343e92fdd8aeb8cc5773a61d129358bca8c",
+        ref="d8cc7b06b8968f65dd8e8974533f6107f1288057",
     )

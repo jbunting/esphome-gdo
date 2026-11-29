@@ -17,7 +17,9 @@ on one board** — declare one `secplus_gdo` hub per UART port.
   fails validation on the Arduino framework.
 - A wiring interface to the opener's Security+ wall-panel bus (e.g. a Konnected
   blaQ or an equivalent level-shifter). If your interface inverts the UART, set
-  `invert_uart: true`.
+  `invert_uart: true`. If only one line inverts (e.g. an opto-isolated
+  interface with a non-inverting TX and an inverting RX), set `invert_tx` /
+  `invert_rx` separately instead.
 
 ## Wiring
 
@@ -65,7 +67,9 @@ secplus_gdo:
 | `rx_pin` | pin | **required** | GPIO wired to the opener bus (UART RX). |
 | `obstruction_pin` | pin | — | Optional discrete obstruction-sensor input. |
 | `obstruction_from_status` | bool | `true` | Derive obstruction from Sec+ 2.0 status frames instead of a pin. |
-| `invert_uart` | bool | `false` | Invert the UART signal (set `true` for inverting interfaces). |
+| `invert_uart` | bool | `false` | Invert both UART lines (set `true` for inverting interfaces). |
+| `invert_tx` | bool | `invert_uart` | Invert the TX line only. Overrides `invert_uart` for TX. |
+| `invert_rx` | bool | `invert_uart` | Invert the RX line only. Overrides `invert_uart` for RX. |
 | `uart_num` | int | auto | UART port. Omit to auto-assign a free port from UART1 up (UART0 stays the console). Explicit values are validated against the chip's UART count and checked for cross-hub collisions. |
 
 ## Entities
