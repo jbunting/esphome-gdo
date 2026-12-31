@@ -186,5 +186,5 @@ async def to_code(config):
     add_idf_component(
         name="gdolib",
         repo="https://github.com/jbunting/gdolib",
-        ref="d7aeb1a0cd582088ed0a929e50b271a53151002d",
+        ref="abdbef9e20cf9b2aed8c17c083985cc52c5ad454",
     )
