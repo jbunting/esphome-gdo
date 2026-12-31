@@ -18,10 +18,17 @@ static const char *const TAG = "secplus_gdo";
 
 // How often loop() polls the credentials and flushes them to NVS when changed.
 static const uint32_t CRED_SAVE_INTERVAL_MS = 5000;
+// Rolling codes skipped at boot; more than one flash write interval can use up.
+static constexpr uint32_t RESTORE_CODE_MARGIN = 60;
 
 // gdolib invokes this from its task; forward to the owning hub instance.
 static void gdo_event_callback(const gdo_status_t *status, gdo_cb_event_t event, void *arg) {
   static_cast<GDOHub *>(arg)->handle_event(status, event);
+}
+
+// Runs in gdolib's tasks; ESPHome's logger is safe to call from any task.
+static void gdo_trace_callback(const char *message, void *arg) {
+  ESP_LOGD(TAG, "UART%u %s", static_cast<GDOHub *>(arg)->uart_num(), message);
 }
 
 void GDOHub::setup() {
@@ -43,12 +50,20 @@ void GDOHub::setup() {
     return;
   }
 
+  if (this->trace_) {
+    gdo_set_trace_callback(this->gdo_, gdo_trace_callback, this);
+  }
+
   // Restore persisted credentials (keyed per UART) before start, while the
   // context is still unsynced.
   uint32_t hash = fnv1_hash(std::string("secplus_gdo_creds_") + std::to_string(this->uart_num_));
   this->cred_pref_ = global_preferences->make_preference<GDOCredentials>(hash);
   if (this->cred_pref_.load(&this->saved_creds_)) {
     this->have_saved_creds_ = true;
+    // The code is flushed to flash about once a minute, so after a crash or power
+    // cut the saved one is behind. The opener ignores commands with an old code;
+    // skipping ahead is harmless.
+    this->saved_creds_.rolling_code += RESTORE_CODE_MARGIN;
     gdo_set_client_id(this->gdo_, this->saved_creds_.client_id);
     gdo_set_rolling_code(this->gdo_, this->saved_creds_.rolling_code);
     ESP_LOGD(TAG, "Restored client_id=0x%" PRIx32 ", rolling_code=%" PRIu32, this->saved_creds_.client_id,

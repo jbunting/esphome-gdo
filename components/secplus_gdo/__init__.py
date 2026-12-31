@@ -47,6 +47,7 @@ CONF_INVERT_UART = "invert_uart"
 CONF_INVERT_TX = "invert_tx"
 CONF_INVERT_RX = "invert_rx"
 CONF_UART_NUM = "uart_num"
+CONF_TRACE = "trace"
 
 # Number of hardware (HP) UART controllers per ESP32 variant. UART0 is normally
 # the logger console, so auto-assignment only ever hands out ports >= 1; a hub
@@ -142,6 +143,8 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_INVERT_UART, default=False): cv.boolean,
             cv.Optional(CONF_INVERT_TX): cv.boolean,
             cv.Optional(CONF_INVERT_RX): cv.boolean,
+            # Log every command queued/sent and every packet received.
+            cv.Optional(CONF_TRACE, default=False): cv.boolean,
             # Optional. Omit to auto-assign from UART1 up (UART0 = console). The
             # valid range is checked per-ESP32-variant in FINAL_VALIDATE_SCHEMA.
             cv.Optional(CONF_UART_NUM): cv.int_range(min=0),
@@ -177,6 +180,7 @@ async def to_code(config):
     invert_uart = config[CONF_INVERT_UART]
     cg.add(var.set_invert_tx(config.get(CONF_INVERT_TX, invert_uart)))
     cg.add(var.set_invert_rx(config.get(CONF_INVERT_RX, invert_uart)))
+    cg.add(var.set_trace(config[CONF_TRACE]))
 
     # The component declares its own native dependency, so consumers don't have
     # to add gdolib themselves. gdolib is an ESP-IDF component (CMakeLists.txt,
@@ -186,5 +190,5 @@ async def to_code(config):
     add_idf_component(
         name="gdolib",
         repo="https://github.com/jbunting/gdolib",
-        ref="abdbef9e20cf9b2aed8c17c083985cc52c5ad454",
+        ref="c39d7f521319b0051c53f59e6fa21c25ee0cd673",
     )

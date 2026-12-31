@@ -70,6 +70,7 @@ secplus_gdo:
 | `invert_uart` | bool | `false` | Invert both UART lines (set `true` for inverting interfaces). |
 | `invert_tx` | bool | `invert_uart` | Invert the TX line only. Overrides `invert_uart` for TX. |
 | `invert_rx` | bool | `invert_uart` | Invert the RX line only. Overrides `invert_uart` for RX. |
+| `trace` | bool | `false` | Log every command queued and sent and every packet received, at debug level. |
 | `uart_num` | int | auto | UART port. Omit to auto-assign a free port from UART1 up (UART0 stays the console). Explicit values are validated against the chip's UART count and checked for cross-hub collisions. |
 
 ## Entities

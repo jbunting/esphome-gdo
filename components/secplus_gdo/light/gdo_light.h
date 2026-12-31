@@ -5,6 +5,7 @@
 #pragma once
 
 #include "esphome/core/component.h"
+#include "esphome/core/log.h"
 #include "esphome/components/light/light_output.h"
 #include "esphome/components/light/light_state.h"
 #include "gdo.h"
@@ -29,6 +30,7 @@ class GDOLight : public Component, public light::LightOutput {
     }
     bool binary;
     state->current_values_as_binary(&binary);
+    ESP_LOGD("secplus_gdo.light", "'%s' requested %s", state->get_name().c_str(), ONOFF(binary));
     if (binary) {
       gdo_light_on(this->gdo_);
     } else {

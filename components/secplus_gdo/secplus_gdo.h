@@ -49,8 +49,10 @@ class GDOHub : public Component {
   void set_obstruction_from_status(bool value) { this->obst_from_status_ = value; }
   void set_invert_tx(bool value) { this->invert_tx_ = value; }
   void set_invert_rx(bool value) { this->invert_rx_ = value; }
+  void set_trace(bool value) { this->trace_ = value; }
 
   gdo_handle_t handle() const { return this->gdo_; }
+  uint8_t uart_num() const { return this->uart_num_; }
 
   // --- entity registration (called from codegen) ---
   // Called once during setup(), before entity setup(), with the gdolib handle.
@@ -74,6 +76,7 @@ class GDOHub : public Component {
   bool obst_from_status_{true};
   bool invert_tx_{false};
   bool invert_rx_{false};
+  bool trace_{false};
   bool started_{false};
 
   std::vector<std::function<void(gdo_handle_t)>> handle_listeners_;
