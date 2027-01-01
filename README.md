@@ -97,6 +97,14 @@ lock:
 ```
 
 The cover supports open/close/stop/toggle and position (move-to-target).
+It reports fully open or closed only when the opener does; anything between is
+estimated from travel time.
+
+ESPHome's version 3 web page greys out Open on any door that isn't fully closed,
+so a partly open door can't be opened from there. Set `assumed_state: true` on
+the cover to keep both buttons enabled. Home Assistant sees the flag too; its
+Google Assistant integration doesn't report a door's state when it is set.
+
 gdolib handles Security+ v1 vs v2 auto-detection, the toggle-only /
 stop-then-toggle behavior, and rolling-code management; the hub persists the
 Security+ 2.0 credentials (client id + rolling code) to flash so the opener

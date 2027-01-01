@@ -26,6 +26,7 @@ cover:
   - platform: secplus_gdo
     name: Door
     device_class: garage
+    assumed_state: true
 
 light:
   - platform: secplus_gdo
