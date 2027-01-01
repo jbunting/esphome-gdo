@@ -22,6 +22,19 @@ cover::CoverTraits GDODoor::get_traits() {
 }
 
 void GDODoor::control(const cover::CoverCall &call) {
+  const char *action = "position";
+  if (call.get_stop()) {
+    action = "stop";
+  } else if (call.get_toggle().has_value()) {
+    action = "toggle";
+  } else if (call.get_position().has_value() && *call.get_position() >= cover::COVER_OPEN) {
+    action = "open";
+  } else if (call.get_position().has_value() && *call.get_position() <= cover::COVER_CLOSED) {
+    action = "close";
+  }
+  ESP_LOGD("secplus_gdo.cover", "'%s' requested %s%s", this->get_name().c_str(), action,
+           this->synced_ ? "" : " (ignored: not synced)");
+
   if (!this->synced_ || this->gdo_ == nullptr) {
     // Re-publish so the front end reverts an optimistic command.
     this->publish_state(false);
