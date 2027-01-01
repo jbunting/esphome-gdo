@@ -167,7 +167,7 @@ SECPLUS_GDO_CONFIG_SCHEMA = cv.Schema(
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
-    cg.add(GDOHub.register_hub(var))
+    cg.add(var.register_hub())
 
     # Resolve UART assignments across all hubs (collision-free, variant-aware).
     assignments = _resolve_uart_assignments(CORE.config.get(DOMAIN, []), _uart_count())

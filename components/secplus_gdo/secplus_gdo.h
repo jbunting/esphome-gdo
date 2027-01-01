@@ -64,8 +64,8 @@ class GDOHub : public Component {
     this->event_listeners_.push_back(std::move(f));
   }
 
-  // Every hub on this device. Filled in by codegen, before setup().
-  static void register_hub(GDOHub *hub) { hubs().push_back(hub); }
+  // Adds this hub to the list of hubs on the device. Called from codegen.
+  void register_hub() { hubs().push_back(this); }
 
   // Dispatched from the gdolib C event callback (see .cpp).
   void handle_event(const gdo_status_t *status, gdo_cb_event_t event);
