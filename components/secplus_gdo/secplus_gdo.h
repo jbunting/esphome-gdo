@@ -64,10 +64,17 @@ class GDOHub : public Component {
     this->event_listeners_.push_back(std::move(f));
   }
 
+  // Every hub on this device. Filled in by codegen, before setup().
+  static void register_hub(GDOHub *hub) { hubs().push_back(hub); }
+
   // Dispatched from the gdolib C event callback (see .cpp).
   void handle_event(const gdo_status_t *status, gdo_cb_event_t event);
 
  protected:
+  static std::vector<GDOHub *> &hubs();
+  // Highest rolling code any hub with this client_id has reached.
+  static uint32_t highest_rolling_code(uint32_t client_id, uint32_t floor);
+
   gdo_handle_t gdo_{nullptr};
   uint8_t uart_num_{1};
   int8_t tx_pin_{-1};

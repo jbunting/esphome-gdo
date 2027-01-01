@@ -126,14 +126,37 @@ void GDOHub::on_shutdown() {
   this->gdo_ = nullptr;
 }
 
+std::vector<GDOHub *> &GDOHub::hubs() {
+  static std::vector<GDOHub *> hubs;
+  return hubs;
+}
+
+uint32_t GDOHub::highest_rolling_code(uint32_t client_id, uint32_t floor) {
+  uint32_t highest = floor;
+  for (auto *hub : hubs()) {
+    gdo_status_t status;
+    if (hub->gdo_ != nullptr && gdo_get_status(hub->gdo_, &status) == ESP_OK && status.client_id == client_id &&
+        status.rolling_code > highest) {
+      highest = status.rolling_code;
+    }
+  }
+  return highest;
+}
+
 void GDOHub::handle_event(const gdo_status_t *status, gdo_cb_event_t event) {
   // Hub-owned logic: rolling-code retry + credential persistence on sync.
   if (event == GDO_CB_EVENT_SYNCED) {
     ESP_LOGI(TAG, "Synced: %s, protocol: %s", status->synced ? "true" : "false",
              gdo_protocol_type_to_string(status->protocol));
     if (!status->synced) {
-      // Rolling code drifted; bump and retry (gdolib rejects otherwise).
-      if (gdo_set_rolling_code(this->gdo_, status->rolling_code + 100) == ESP_OK) {
+      // The opener may have seen a higher code than ours and ignore us. Skip
+      // ahead and retry. Codes are saved per UART but hubs share gdolib's default
+      // client_id, so an opener moved here from another port remembers that
+      // port's code: start from the highest one.
+      const uint32_t code = highest_rolling_code(status->client_id, status->rolling_code) + 100;
+      ESP_LOGD(TAG, "UART%u retrying sync with rolling code %" PRIu32 " (was %" PRIu32 ")", this->uart_num_, code,
+               status->rolling_code);
+      if (gdo_set_rolling_code(this->gdo_, code) == ESP_OK) {
         gdo_sync(this->gdo_);
       }
     } else {
