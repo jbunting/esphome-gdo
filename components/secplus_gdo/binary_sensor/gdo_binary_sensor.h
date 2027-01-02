@@ -22,12 +22,13 @@ class GDOBinarySensor : public binary_sensor::BinarySensor, public Component {
   void on_gdo_event(const gdo_status_t *status, gdo_cb_event_t event) {
     switch (this->type_) {
       case GDOBinarySensorType::MOTION:
-        if (event == GDO_CB_EVENT_MOTION) {
+        // Motion is only ever reported as an event, so start from "none" once synced.
+        if (event == GDO_CB_EVENT_MOTION || (event == GDO_CB_EVENT_SYNCED && status->synced)) {
           this->publish_state(status->motion == GDO_MOTION_STATE_DETECTED);
         }
         break;
       case GDOBinarySensorType::OBSTRUCTION:
-        if (event == GDO_CB_EVENT_OBSTRUCTION) {
+        if (event == GDO_CB_EVENT_OBSTRUCTION && status->obstruction != GDO_OBSTRUCTION_STATE_MAX) {
           this->publish_state(status->obstruction == GDO_OBSTRUCTION_STATE_OBSTRUCTED);
         }
         break;

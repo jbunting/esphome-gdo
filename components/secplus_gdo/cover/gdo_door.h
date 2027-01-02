@@ -20,6 +20,7 @@ class GDODoor : public cover::Cover, public Component {
   void control(const cover::CoverCall &call) override;
 
   void set_gdo_handle(gdo_handle_t handle) { this->gdo_ = handle; }
+  void set_assumed_state(bool assumed_state) { this->assumed_state_ = assumed_state; }
   void on_gdo_event(const gdo_status_t *status, gdo_cb_event_t event);
 
   // Applies a door-position update. position is the ESPHome cover position
@@ -29,6 +30,7 @@ class GDODoor : public cover::Cover, public Component {
  protected:
   gdo_handle_t gdo_{nullptr};
   bool synced_{false};
+  bool assumed_state_{false};
   gdo_door_state_t state_{GDO_DOOR_STATE_UNKNOWN};
 };
 

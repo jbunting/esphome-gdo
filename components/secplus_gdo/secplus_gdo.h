@@ -49,8 +49,11 @@ class GDOHub : public Component {
   void set_obstruction_from_status(bool value) { this->obst_from_status_ = value; }
   void set_invert_tx(bool value) { this->invert_tx_ = value; }
   void set_invert_rx(bool value) { this->invert_rx_ = value; }
+  void set_trace(bool value) { this->trace_ = value; }
+  void set_status_poll_interval(uint32_t ms) { this->poll_interval_ms_ = ms; }
 
   gdo_handle_t handle() const { return this->gdo_; }
+  uint8_t uart_num() const { return this->uart_num_; }
 
   // --- entity registration (called from codegen) ---
   // Called once during setup(), before entity setup(), with the gdolib handle.
@@ -62,10 +65,20 @@ class GDOHub : public Component {
     this->event_listeners_.push_back(std::move(f));
   }
 
+  // Adds this hub to the list of hubs on the device. Called from codegen.
+  void register_hub() { hubs().push_back(this); }
+
   // Dispatched from the gdolib C event callback (see .cpp).
   void handle_event(const gdo_status_t *status, gdo_cb_event_t event);
 
  protected:
+  void poll_status_(uint32_t now);
+  void report_losses_();
+
+  static std::vector<GDOHub *> &hubs();
+  // Highest rolling code any hub with this client_id has reached.
+  static uint32_t highest_rolling_code(uint32_t client_id, uint32_t floor);
+
   gdo_handle_t gdo_{nullptr};
   uint8_t uart_num_{1};
   int8_t tx_pin_{-1};
@@ -74,6 +87,10 @@ class GDOHub : public Component {
   bool obst_from_status_{true};
   bool invert_tx_{false};
   bool invert_rx_{false};
+  bool trace_{false};
+  uint32_t poll_interval_ms_{0};
+  uint32_t last_poll_ms_{0};
+  gdo_bus_stats_t last_stats_{};
   bool started_{false};
 
   std::vector<std::function<void(gdo_handle_t)>> handle_listeners_;

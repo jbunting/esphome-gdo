@@ -70,6 +70,8 @@ secplus_gdo:
 | `invert_uart` | bool | `false` | Invert both UART lines (set `true` for inverting interfaces). |
 | `invert_tx` | bool | `invert_uart` | Invert the TX line only. Overrides `invert_uart` for TX. |
 | `invert_rx` | bool | `invert_uart` | Invert the RX line only. Overrides `invert_uart` for RX. |
+| `trace` | bool | `false` | Log every command queued and sent and every packet received, at debug level. |
+| `status_poll_interval` | time | off | Ask the opener for its status this often, to catch a missed change. Minimum 30s. |
 | `uart_num` | int | auto | UART port. Omit to auto-assign a free port from UART1 up (UART0 stays the console). Explicit values are validated against the chip's UART count and checked for cross-hub collisions. |
 
 ## Entities
@@ -96,6 +98,14 @@ lock:
 ```
 
 The cover supports open/close/stop/toggle and position (move-to-target).
+It reports fully open or closed only when the opener does; anything between is
+estimated from travel time.
+
+ESPHome's version 3 web page greys out Open on any door that isn't fully closed,
+so a partly open door can't be opened from there. Set `assumed_state: true` on
+the cover to keep both buttons enabled. Home Assistant sees the flag too; its
+Google Assistant integration doesn't report a door's state when it is set.
+
 gdolib handles Security+ v1 vs v2 auto-detection, the toggle-only /
 stop-then-toggle behavior, and rolling-code management; the hub persists the
 Security+ 2.0 credentials (client id + rolling code) to flash so the opener

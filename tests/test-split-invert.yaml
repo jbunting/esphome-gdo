@@ -24,6 +24,8 @@ secplus_gdo:
     rx_pin: 16
     invert_tx: false
     invert_rx: true
+    trace: true
+    status_poll_interval: 5min
   - id: gdo_override
     tx_pin: 33
     rx_pin: 35
