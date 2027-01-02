@@ -146,7 +146,8 @@ void GDOHub::report_losses_() {
     ESP_LOGW(TAG, "UART%u: received something unreadable (%" PRIu32 " so far)", this->uart_num_, stats.garbled);
   }
   if (stats.echo_lost != this->last_stats_.echo_lost) {
-    ESP_LOGW(TAG, "UART%u: a command was damaged on the wire (%" PRIu32 " so far)", this->uart_num_, stats.echo_lost);
+    // Only says how well we hear ourselves; the opener can still have read the command.
+    ESP_LOGD(TAG, "UART%u: our own command came back unreadable (%" PRIu32 " so far)", this->uart_num_, stats.echo_lost);
   }
   if (stats.polls_unanswered != this->last_stats_.polls_unanswered) {
     ESP_LOGW(TAG, "UART%u: the opener didn't answer a status check (%" PRIu32 " so far)", this->uart_num_,
