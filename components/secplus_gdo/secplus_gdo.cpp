@@ -162,8 +162,9 @@ void GDOHub::on_shutdown() {
   }
   gdo_status_t status;
   if (gdo_get_status(this->gdo_, &status) == ESP_OK) {
-    GDOCredentials creds{status.client_id, status.rolling_code};
-    this->cred_pref_.save(&creds);
+    this->saved_creds_.client_id = status.client_id;
+    this->saved_creds_.rolling_code = status.rolling_code;
+    this->cred_pref_.save(&this->saved_creds_);
   }
   gdo_deinit(this->gdo_);
   this->gdo_ = nullptr;

@@ -33,7 +33,7 @@ void GDODoor::control(const cover::CoverCall &call) {
   } else if (call.get_position().has_value() && *call.get_position() <= cover::COVER_CLOSED) {
     action = "close";
   }
-  ESP_LOGD("secplus_gdo.cover", "'%s' requested %s%s", this->get_name().c_str(), action,
+  ESP_LOGD("secplus_gdo.cover", "'%s' requested %s%s", LOG_STR_ARG(this->get_log_name()), action,
            this->synced_ ? "" : " (ignored: not synced)");
 
   if (!this->synced_ || this->gdo_ == nullptr) {

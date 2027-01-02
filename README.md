@@ -200,7 +200,7 @@ All entities are implemented: cover, light, lock, `binary_sensor` (motion /
 obstruction / motor / button), `sensor` (openings / time-to-close),
 `switch` (learn / toggle-only), `select` (protocol), and `number`
 (open/close duration, client id, rolling code). The full `example.yaml`
-compiles under ESPHome 2026.6.
+compiles under ESPHome 2026.12. ESPHome 2026.11 or newer is required.
 
 ## License
 

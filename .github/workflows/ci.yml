@@ -55,4 +55,19 @@ jobs:
           printf 'wifi_ssid: ci-test\nwifi_password: ci-test-password\n' > secrets.yaml
 
       - name: Compile ${{ matrix.config }}
-        run: esphome compile ${{ matrix.config }}
+        run: |
+          set -o pipefail
+          esphome compile ${{ matrix.config }} 2>&1 | tee compile.log
+
+      # ESPHome's own warnings are not ours to fix; only look at this component
+      # and gdolib. Deprecations come from ESPHome releases rather than from the
+      # change under test, so they are flagged without failing the build.
+      - name: Check for compiler warnings in our code
+        run: |
+          ours=$(grep -E '(components/secplus_gdo|gdolib)/[^ ]*:[0-9]+:[0-9]+: warning:' compile.log | sort -u || true)
+          [ -n "$ours" ] || { echo "No warnings."; exit 0; }
+          grep -F -- '-Wdeprecated' <<<"$ours" | sed 's/^/::warning title=Deprecated::/' || true
+          others=$(grep -vF -- '-Wdeprecated' <<<"$ours" || true)
+          [ -n "$others" ] || exit 0
+          sed 's/^/::error title=Compiler warning::/' <<<"$others"
+          exit 1
