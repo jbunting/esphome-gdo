@@ -93,6 +93,12 @@ void GDOHub::loop() {
       return;
     }
     this->started_ = true;
+    // Spread the hubs' polls over the interval so they don't go out together.
+    size_t index = 0;
+    while (index < hubs().size() && hubs()[index] != this) {
+      index++;
+    }
+    this->last_poll_ms_ = millis() - this->poll_interval_ms_ / hubs().size() * index;
     ESP_LOGI(TAG, "secplus_gdo started on UART%u", this->uart_num_);
     return;
   }
@@ -104,6 +110,9 @@ void GDOHub::loop() {
   }
   this->last_cred_check_ms_ = now;
 
+  this->poll_status_(now);
+  this->report_losses_();
+
   gdo_status_t status;
   if (gdo_get_status(this->gdo_, &status) == ESP_OK &&
       (status.client_id != this->saved_creds_.client_id || status.rolling_code != this->saved_creds_.rolling_code)) {
@@ -111,6 +120,39 @@ void GDOHub::loop() {
     this->saved_creds_.rolling_code = status.rolling_code;
     this->cred_pref_.save(&this->saved_creds_);
   }
+}
+
+void GDOHub::poll_status_(uint32_t now) {
+  if (this->poll_interval_ms_ == 0 || now - this->last_poll_ms_ < this->poll_interval_ms_) {
+    return;
+  }
+  // Refused while the door moves, a command waits or there is no sync; the next
+  // check tries again.
+  if (gdo_poll_status(this->gdo_) == ESP_OK) {
+    this->last_poll_ms_ = now;
+  }
+}
+
+void GDOHub::report_losses_() {
+  gdo_bus_stats_t stats;
+  if (gdo_get_bus_stats(this->gdo_, &stats) != ESP_OK) {
+    return;
+  }
+  if (stats.missed != this->last_stats_.missed) {
+    ESP_LOGW(TAG, "UART%u: a status check found a change the opener's messages didn't show (%" PRIu32 " so far)",
+             this->uart_num_, stats.missed);
+  }
+  if (stats.garbled != this->last_stats_.garbled) {
+    ESP_LOGW(TAG, "UART%u: received something unreadable (%" PRIu32 " so far)", this->uart_num_, stats.garbled);
+  }
+  if (stats.echo_lost != this->last_stats_.echo_lost) {
+    ESP_LOGW(TAG, "UART%u: a command was damaged on the wire (%" PRIu32 " so far)", this->uart_num_, stats.echo_lost);
+  }
+  if (stats.polls_unanswered != this->last_stats_.polls_unanswered) {
+    ESP_LOGW(TAG, "UART%u: the opener didn't answer a status check (%" PRIu32 " so far)", this->uart_num_,
+             stats.polls_unanswered);
+  }
+  this->last_stats_ = stats;
 }
 
 void GDOHub::on_shutdown() {

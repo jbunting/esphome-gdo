@@ -48,6 +48,7 @@ CONF_INVERT_TX = "invert_tx"
 CONF_INVERT_RX = "invert_rx"
 CONF_UART_NUM = "uart_num"
 CONF_TRACE = "trace"
+CONF_STATUS_POLL_INTERVAL = "status_poll_interval"
 
 # Number of hardware (HP) UART controllers per ESP32 variant. UART0 is normally
 # the logger console, so auto-assignment only ever hands out ports >= 1; a hub
@@ -145,6 +146,12 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_INVERT_RX): cv.boolean,
             # Log every command queued/sent and every packet received.
             cv.Optional(CONF_TRACE, default=False): cv.boolean,
+            # Ask the opener for its status this often, to catch a change whose
+            # announcement was missed. Off unless set; openers announce changes.
+            cv.Optional(CONF_STATUS_POLL_INTERVAL): cv.All(
+                cv.positive_time_period_milliseconds,
+                cv.Range(min=cv.TimePeriod(seconds=30)),
+            ),
             # Optional. Omit to auto-assign from UART1 up (UART0 = console). The
             # valid range is checked per-ESP32-variant in FINAL_VALIDATE_SCHEMA.
             cv.Optional(CONF_UART_NUM): cv.int_range(min=0),
@@ -182,6 +189,8 @@ async def to_code(config):
     cg.add(var.set_invert_tx(config.get(CONF_INVERT_TX, invert_uart)))
     cg.add(var.set_invert_rx(config.get(CONF_INVERT_RX, invert_uart)))
     cg.add(var.set_trace(config[CONF_TRACE]))
+    if CONF_STATUS_POLL_INTERVAL in config:
+        cg.add(var.set_status_poll_interval(config[CONF_STATUS_POLL_INTERVAL]))
 
     # The component declares its own native dependency, so consumers don't have
     # to add gdolib themselves. gdolib is an ESP-IDF component (CMakeLists.txt,
@@ -191,5 +200,5 @@ async def to_code(config):
     add_idf_component(
         name="gdolib",
         repo="https://github.com/jbunting/gdolib",
-        ref="ba21662e4a0cf376bbe3026688bd75be058cf5f1",
+        ref="3ad64e81e5ea81afd6681578188f862912bb82b2",
     )

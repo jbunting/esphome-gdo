@@ -50,6 +50,7 @@ class GDOHub : public Component {
   void set_invert_tx(bool value) { this->invert_tx_ = value; }
   void set_invert_rx(bool value) { this->invert_rx_ = value; }
   void set_trace(bool value) { this->trace_ = value; }
+  void set_status_poll_interval(uint32_t ms) { this->poll_interval_ms_ = ms; }
 
   gdo_handle_t handle() const { return this->gdo_; }
   uint8_t uart_num() const { return this->uart_num_; }
@@ -71,6 +72,9 @@ class GDOHub : public Component {
   void handle_event(const gdo_status_t *status, gdo_cb_event_t event);
 
  protected:
+  void poll_status_(uint32_t now);
+  void report_losses_();
+
   static std::vector<GDOHub *> &hubs();
   // Highest rolling code any hub with this client_id has reached.
   static uint32_t highest_rolling_code(uint32_t client_id, uint32_t floor);
@@ -84,6 +88,9 @@ class GDOHub : public Component {
   bool invert_tx_{false};
   bool invert_rx_{false};
   bool trace_{false};
+  uint32_t poll_interval_ms_{0};
+  uint32_t last_poll_ms_{0};
+  gdo_bus_stats_t last_stats_{};
   bool started_{false};
 
   std::vector<std::function<void(gdo_handle_t)>> handle_listeners_;
