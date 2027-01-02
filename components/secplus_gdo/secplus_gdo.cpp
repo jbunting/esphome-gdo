@@ -113,6 +113,10 @@ void GDOHub::loop() {
   this->poll_status_(now);
   this->report_losses_();
 
+  this->save_credentials_();
+}
+
+void GDOHub::save_credentials_() {
   gdo_status_t status;
   if (gdo_get_status(this->gdo_, &status) == ESP_OK &&
       (status.client_id != this->saved_creds_.client_id || status.rolling_code != this->saved_creds_.rolling_code)) {
@@ -160,11 +164,7 @@ void GDOHub::on_shutdown() {
   if (this->gdo_ == nullptr) {
     return;
   }
-  gdo_status_t status;
-  if (gdo_get_status(this->gdo_, &status) == ESP_OK) {
-    GDOCredentials creds{status.client_id, status.rolling_code};
-    this->cred_pref_.save(&creds);
-  }
+  this->save_credentials_();
   gdo_deinit(this->gdo_);
   this->gdo_ = nullptr;
 }

@@ -30,7 +30,7 @@ class GDOLight : public Component, public light::LightOutput {
     }
     bool binary;
     state->current_values_as_binary(&binary);
-    ESP_LOGD("secplus_gdo.light", "'%s' requested %s", state->get_name().c_str(), ONOFF(binary));
+    ESP_LOGD("secplus_gdo.light", "'%s' requested %s", LOG_STR_ARG(state->get_log_name()), ONOFF(binary));
     if (binary) {
       gdo_light_on(this->gdo_);
     } else {

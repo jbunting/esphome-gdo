@@ -74,6 +74,8 @@ class GDOHub : public Component {
  protected:
   void poll_status_(uint32_t now);
   void report_losses_();
+  // Save the client ID and rolling code if they changed since the last save.
+  void save_credentials_();
 
   static std::vector<GDOHub *> &hubs();
   // Highest rolling code any hub with this client_id has reached.
